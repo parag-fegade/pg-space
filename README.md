@@ -69,7 +69,7 @@ Message: Can I visit on Sunday?
 https://yourdomain/room/waghbil-double-sharing
 ```
 
-The enquiry reaches you only when they press **Send** in WhatsApp; the site itself stores and sends nothing. To change the number, edit both values in `src/config.js` and the FAQ answer "How do I enquire?", then rebuild.
+The enquiry reaches you only when they press **Send** in WhatsApp; the site itself stores and sends nothing. To change the number, edit both values in `src/config.js` (the FAQ picks up the new number automatically), then rebuild.
 
 ## 2. Adding or changing a room
 
@@ -99,7 +99,7 @@ Then commit your changes to GitHub: `git add -A`, `git commit -m "Add room 204"`
 ## 4. Before going live, also edit
 
 - `src/rooms.js`: the two starting rooms have **TODO** notes: fill in rent, deposit, boys/girls and beds available.
-- `src/config.js`: replace the FAQ placeholders; optionally add a contact email (hidden while empty).
+- `src/config.js`: the FAQ answers for food, charges, visiting rules, notice period and boys/girls arrangement currently say "message us on WhatsApp". Replace them with your policies once decided. Optionally add a contact email (hidden while empty).
 - `index.html`: replace `https://www.example.com/` with your domain (canonical link, Open Graph tags and structured data).
 - `public/robots.txt` and `public/sitemap.xml`: the same domain.
 - `public/images/og-image.jpg`: the link-preview image, made from `images/triple-room-1.jpg` (change `OG_SOURCE` in the script to use another).

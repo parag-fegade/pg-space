@@ -58,21 +58,52 @@ export const GENDER_LABEL = { boys: "Boys", girls: "Girls", any: "Boys & Girls" 
 export const SHARING_LABEL = (n) =>
   ({ 1: "Single", 2: "Double sharing", 3: "Triple sharing" }[n] || `${n} sharing`);
 
-/* FAQ: replace the [Placeholder: ...] answers with your real policies. */
+/* FAQ shown on the home page. Only confirmed facts; anything not yet confirmed
+   points visitors to WhatsApp. Edit the answers when your policies are decided. */
+const ASK = `Please message us on WhatsApp at ${SITE.whatsappDisplay} and we'll let you know.`;
+
 export const FAQ = [
   {
     q: "How do I enquire?",
-    a: "Send us a WhatsApp message on +91 70218 07813, or fill in the enquiry form on this site, which opens WhatsApp with your details. We take enquiries by WhatsApp message only, so please don't call.",
+    a: `Send us a WhatsApp message at ${SITE.whatsappDisplay}, or fill in the enquiry form on this site, which opens WhatsApp with your details filled in. We take enquiries by WhatsApp message only, so please don't call.`,
+  },
+  {
+    q: "Who can stay at Space PG?",
+    a: "Boys and girls, both students and working professionals. Each room's listing shows whether it is for boys, girls or both.",
+  },
+  {
+    q: "What types of rooms are available?",
+    a: "Double sharing (2 beds in a room) and triple sharing (3 beds in a room), on a cot basis.",
+  },
+  {
+    q: "What does \"cot basis\" mean?",
+    a: "You rent one bed (cot) in a shared room and pay only for your own bed, not the whole room.",
+  },
+  {
+    q: "What facilities are included?",
+    a: "Rooms come with a bed, mattress, pillow, cupboard, dressing table and AC. Residents also have a water purifier, geyser, Wi-Fi, washing machine, a kitchen with gas stove, a gym and a swimming pool.",
+  },
+  {
+    q: "Where is Space PG located?",
+    a: "B19/44, Vijay Nagri Annex, Waghbil Naka, Ghodbunder Road, Thane West, Maharashtra 400615. Public transport is easy to reach, and banks, ATMs, hospitals, grocery stores and restaurants are nearby.",
   },
   {
     q: "What is the rent and deposit?",
-    a: "Rent and deposit depend on the room and are shown on each room's page. Message us on WhatsApp to confirm current availability.",
+    a: `Rent and deposit depend on the room and are shown on each room's page once listed. For current prices and availability, message us on WhatsApp at ${SITE.whatsappDisplay}.`,
   },
-  { q: "Is food provided?", a: "[Placeholder: add whether meals are included.]" },
-  { q: "What are the visiting rules?", a: "[Placeholder: add visiting hours and guest policy.]" },
-  { q: "What is the notice period?", a: "[Placeholder: add the notice period required before moving out.]" },
+  {
+    q: "Can I see the room before booking?",
+    a: `Message us on WhatsApp at ${SITE.whatsappDisplay} to ask about visiting the room.`,
+  },
+  {
+    q: "Is food provided?",
+    a: `There is a shared kitchen with a gas stove for residents. For details about meals, ${ASK.charAt(0).toLowerCase() + ASK.slice(1)}`,
+  },
+  { q: "Are electricity and other charges included in the rent?", a: ASK },
+  { q: "What are the visiting rules and timings?", a: ASK },
+  { q: "What is the notice period?", a: ASK },
   {
     q: "Are there separate floors for boys and girls?",
-    a: "[Placeholder: describe how accommodation for boys and girls is arranged.] Each room's page shows whether it is for boys, girls, or both.",
+    a: `Each room's listing shows whether it is for boys, girls or both. For how accommodation is arranged, ${ASK.charAt(0).toLowerCase() + ASK.slice(1)}`,
   },
 ];

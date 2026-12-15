@@ -15,7 +15,7 @@ export default function Faq() {
         const btnId = `${uid}-q${i}`;
         const panelId = `${uid}-a${i}`;
         return (
-          <Reveal className={`faq ${isOpen ? "is-open" : ""}`} key={item.q} delay={i * 60}>
+          <Reveal className={`faq ${isOpen ? "is-open" : ""}`} key={item.q} delay={Math.min(i, 5) * 60}>
             <h3 className="faq-q">
               <button id={btnId} type="button" aria-expanded={isOpen} aria-controls={panelId}
                 onClick={() => setOpen(isOpen ? -1 : i)}>
