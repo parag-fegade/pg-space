@@ -5,7 +5,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import Icon from "./Icon.jsx";
 import { SITE } from "../config.js";
 import { useScrolled, useScrollSpy } from "../hooks/hooks.js";
-import { scrollToId } from "../lib/utils.js";
+import { scrollToId, waLink } from "../lib/utils.js";
 
 const NAV = [
   ["rooms", "Rooms"],
@@ -38,6 +38,14 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      {SITE.whatsappNumber && (
+        <a className="wa-float" href={waLink(`Hi ${SITE.brand}, I'd like to enquire about a room.`)}
+          target="_blank" rel="noopener noreferrer"
+          aria-label={`WhatsApp us at ${SITE.whatsappDisplay} (messages only, no calls). Opens WhatsApp.`}>
+          <Icon name="whatsapp" />
+          <span className="wa-float-text">WhatsApp us<small>Messages only</small></span>
+        </a>
+      )}
     </>
   );
 }
@@ -108,7 +116,6 @@ function Header({ isHome }) {
 }
 
 function Footer() {
-  const hasContact = Boolean(SITE.contactEmail || SITE.phoneNumbers.length);
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -136,16 +143,19 @@ function Footer() {
             Ghodbunder Road, Thane West,<br />
             Maharashtra 400615
           </address>
-          {hasContact && (
-            <ul className="footer-links">
-              {SITE.contactEmail && (
-                <li><a href={`mailto:${SITE.contactEmail}`}><Icon name="mail" /> {SITE.contactEmail}</a></li>
-              )}
-              {SITE.phoneNumbers.map((n) => (
-                <li key={n}><a href={`tel:${n}`}><Icon name="phone" /> {n}</a></li>
-              ))}
-            </ul>
-          )}
+          <ul className="footer-links">
+            {SITE.whatsappNumber && (
+              <li>
+                <a href={waLink()} target="_blank" rel="noopener noreferrer" className="wa-line">
+                  <Icon name="whatsapp" /> {SITE.whatsappDisplay}
+                </a>
+                <span className="wa-note">Enquiries by WhatsApp message only, no calls</span>
+              </li>
+            )}
+            {SITE.contactEmail && (
+              <li><a href={`mailto:${SITE.contactEmail}`}><Icon name="mail" /> {SITE.contactEmail}</a></li>
+            )}
+          </ul>
         </div>
       </div>
       <div className="container footer-bottom">

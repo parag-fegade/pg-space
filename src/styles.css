@@ -598,3 +598,35 @@ fieldset.has-error .choice span { border-color: var(--error); }
       url("/images/stock/friends-laptops-1920.webp") center 35% / cover no-repeat;
   }
 }
+
+/* ---------- WhatsApp (enquiries are WhatsApp messages only) ---------- */
+/* #11804a: white text 5.0:1 (WCAG AA); WhatsApp's own #25d366 is too light for text. */
+.btn-whatsapp { background: #11804a; color: #fff; box-shadow: 0 6px 16px rgba(17, 128, 74, .25); }
+.btn-whatsapp:hover:not(:disabled) { background: #0b6e40; }
+.done-icon.wa { background: #e3f6eb; color: #11804a; }
+.form-done .link-btn { min-height: 44px; }
+
+.wa-float {
+  position: fixed; right: 16px; bottom: 16px; z-index: 60;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 18px 0 16px;
+  border-radius: 999px; background: #11804a; color: #fff; text-decoration: none;
+  font-family: var(--font-head); font-weight: 700; box-shadow: 0 10px 28px rgba(9, 60, 35, .35);
+  transition: transform .2s, background-color .2s;
+}
+.wa-float:hover { background: #0b6e40; transform: translateY(-2px); }
+.wa-float:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.wa-float .icon { width: 26px; height: 26px; }
+.wa-float small { display: block; font-weight: 500; font-size: .72rem; opacity: .9; font-family: var(--font-body); }
+.wa-float-text { line-height: 1.15; }
+@media (max-width: 599px) {
+  .wa-float { width: 56px; padding: 0; justify-content: center; }
+  .wa-float-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* Room page on phones: sit above the sticky price bar */
+@media (max-width: 979px) { body:has(.mobile-bar) .wa-float { bottom: 92px; } }
+
+.wa-line { display: inline-flex; align-items: center; gap: 8px; }
+.wa-note { font-size: .8rem; color: #b3c9c5; display: block; }
+.wa-only { display: flex; gap: 10px; align-items: flex-start; margin-top: 24px; padding: 14px 16px; border-radius: var(--radius-sm); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #e3f6f1; }
+.wa-only .icon { flex: none; width: 22px; height: 22px; color: #7fe0a8; margin-top: 2px; }
+.wa-only a { color: #fff; font-weight: 700; }

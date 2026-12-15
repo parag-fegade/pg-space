@@ -9,15 +9,13 @@ export const SITE = {
   tagline: "Designed to be your perfect home away from home in Thane.",
   city: "Thane",
 
-  // Optional contact details: leave empty to hide them on the site.
-  whatsappNumber: "",   // e.g. "919876543210" (adds a WhatsApp button next to enquiry forms)
-  phoneNumbers: [],     // e.g. ["7021807813"]
-  contactEmail: "",     // e.g. "hello@spacepg.in" (shown in the footer)
+  // Enquiries come ONLY as WhatsApp messages to this number (no calls).
+  // The enquiry form opens WhatsApp with the visitor's details filled in.
+  whatsappNumber: "917021807813",        // country code + number, digits only
+  whatsappDisplay: "+91 70218 07813",    // how it's written on the site
 
-  // Enquiry form -> your email, via Web3Forms. Get a free access key at
-  // https://web3forms.com (enter the email that should receive enquiries) and paste it here.
-  // This key is meant to be public: it can only send email to you.
-  web3formsKey: "",
+  // Optional: shown in the footer when filled in.
+  contactEmail: "",     // e.g. "hello@spacepg.in"
 };
 
 /* Photos of the property for the "A look inside" gallery on the home page.
@@ -63,8 +61,12 @@ export const SHARING_LABEL = (n) =>
 /* FAQ: replace the [Placeholder: ...] answers with your real policies. */
 export const FAQ = [
   {
+    q: "How do I enquire?",
+    a: "Send us a WhatsApp message on +91 70218 07813, or fill in the enquiry form on this site, which opens WhatsApp with your details. We take enquiries by WhatsApp message only, so please don't call.",
+  },
+  {
     q: "What is the rent and deposit?",
-    a: "Rent and deposit depend on the room and are shown on each room's page. Send an enquiry to confirm current availability.",
+    a: "Rent and deposit depend on the room and are shown on each room's page. Message us on WhatsApp to confirm current availability.",
   },
   { q: "Is food provided?", a: "[Placeholder: add whether meals are included.]" },
   { q: "What are the visiting rules?", a: "[Placeholder: add visiting hours and guest policy.]" },

@@ -9,7 +9,7 @@ import Faq from "../components/Faq.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import { GENDER_LABEL, PROPERTY_PHOTOS, SHARING_LABEL, SITE } from "../config.js";
 import { listRooms, photoUrl } from "../lib/api.js";
-import { rupees, scrollToId, setTitle } from "../lib/utils.js";
+import { rupees, scrollToId, setTitle, waLink } from "../lib/utils.js";
 
 /** Open = has free beds, or availability not filled in yet. */
 const isOpen = (r) => r.available_beds == null || r.available_beds > 0;
@@ -356,7 +356,7 @@ export default function Home() {
           <ol className="steps">
             {[
               ["search", "Browse rooms", "Filter by area, budget and sharing, and check photos, amenities and beds left."],
-              ["mail", "Send an enquiry", "Pick a room and send your details. It takes under a minute."],
+              ["whatsapp", "Enquire on WhatsApp", "Pick a room and send your details as a WhatsApp message. It takes under a minute."],
               ["calendar", "Visit and move in", "Our team gets back to you to answer questions and arrange a visit."],
             ].map(([icon, title, text], i) => (
               <Reveal as="li" className="step" key={title} delay={i * 100}>
@@ -402,10 +402,14 @@ export default function Home() {
             <h2 id="enquire-title">Not sure which room? Tell us what you need</h2>
             <p className="section-lead">Share your budget, preferred area and move-in date, and our team will suggest rooms that fit.</p>
             <ul className="next-steps">
-              <li><span><Icon name="mail" /></span> Send your details using this form</li>
-              <li><span><Icon name="phone" /></span> Our team gets back to you</li>
+              <li><span><Icon name="whatsapp" /></span> Fill in this form: it opens WhatsApp with your details</li>
+              <li><span><Icon name="check" /></span> Tap Send, and our team replies on WhatsApp</li>
               <li><span><Icon name="calendar" /></span> Visit the room and move in</li>
             </ul>
+            <p className="wa-only">
+              <Icon name="whatsapp" />
+              <span>Enquiries by <strong>WhatsApp message only</strong>: <a href={waLink()} target="_blank" rel="noopener noreferrer">{SITE.whatsappDisplay}</a>. Please don't call.</span>
+            </p>
           </Reveal>
           <Reveal delay={120}><EnquiryForm /></Reveal>
         </div>

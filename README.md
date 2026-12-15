@@ -4,7 +4,7 @@ A room-listings website for Space PG. There is **no database and no server code*
 
 - **Visitors** browse rooms and filter by area, boys/girls, sharing, budget and availability. Each room has its own page with photos, amenities, location and an enquiry form.
 - **Rooms** are listed in one file, **`src/rooms.js`**. To add or change a room, edit that file, rebuild and upload (section 3).
-- **Enquiries** are emailed to you by **[Web3Forms](https://web3forms.com)** (free), straight from the visitor's browser.
+- **Enquiries** come **only as WhatsApp messages** to **+91 70218 07813** (no calls). The enquiry form opens WhatsApp with the visitor's details filled in; they tap Send. There is also a floating WhatsApp button on every page.
 
 ---
 
@@ -12,14 +12,14 @@ A room-listings website for Space PG. There is **no database and no server code*
 
 ```
 src/rooms.js             THE ROOMS: properties and rooms shown on the site
-src/config.js            brand, Web3Forms key, optional phone/WhatsApp/email, amenities, gallery photos, FAQ
+src/config.js            brand, WhatsApp number, optional email, amenities, gallery photos, FAQ
 images/                  original photos (.jpg); converted by scripts/optimize_images.py
 public/images/pg/        converted photos used by the site (don't edit by hand)
 public/images/stock/     background photos (Unsplash)
 src/pages/Home.jsx       home page: search, listings + filters, gallery, how it works, FAQ, enquiry
 src/pages/RoomPage.jsx   one room: photos, details, map, enquiry form
 src/components/          shared pieces (header/footer, room card, enquiry form, lightbox…)
-src/lib/api.js           reads rooms.js and sends enquiries to Web3Forms
+src/lib/api.js           reads rooms.js
 src/styles.css           all styling
 public/                  copied as-is: .htaccess, robots.txt, sitemap.xml, favicon, images
 backups/                 earlier versions (not used)
@@ -50,13 +50,26 @@ To recreate the venv on a new computer: `python -m venv .venv`, then `.venv/Scri
 
 ---
 
-## 1. Enquiry emails (one time, 2 minutes)
+## 1. Enquiries (WhatsApp only)
 
-1. Go to <https://web3forms.com>, enter the email address that should receive enquiries, and copy the **access key** they email you.
-2. Paste it into `src/config.js` → `web3formsKey: "..."`. The key is meant to be public: it can only send email to you.
-3. Rebuild and upload. Send a test enquiry from the live site. If the visitor gave an email, **Reply** in your inbox goes straight to them.
+The number is set in `src/config.js` (`whatsappNumber` digits with country code, and `whatsappDisplay` as written on the site). It appears on the floating button, in the footer, in the FAQ and next to every enquiry form, always marked **"WhatsApp message only, no calls"**.
 
-Until the key is added, the form shows an error on the live site. In `npm run dev` it pretends to send and prints the enquiry in the browser console.
+When a visitor fills in the form, WhatsApp opens (app on phones, WhatsApp Web on computers) with a message like:
+
+```
+Hi Space PG, I'd like to enquire about a room.
+
+Room: Double sharing room, Space PG Waghbil
+Name: Asha
+Gender: Girl
+Occupation: Working
+Move-in date: 1 Feb 2027
+Message: Can I visit on Sunday?
+
+https://yourdomain/room/waghbil-double-sharing
+```
+
+The enquiry reaches you only when they press **Send** in WhatsApp; the site itself stores and sends nothing. To change the number, edit both values in `src/config.js` and the FAQ answer "How do I enquire?", then rebuild.
 
 ## 2. Adding or changing a room
 
@@ -86,7 +99,7 @@ Then commit your changes to GitHub: `git add -A`, `git commit -m "Add room 204"`
 ## 4. Before going live, also edit
 
 - `src/rooms.js`: the two starting rooms have **TODO** notes: fill in rent, deposit, boys/girls and beds available.
-- `src/config.js`: add the Web3Forms key, replace the FAQ placeholders, and optionally add phone numbers, a WhatsApp number or a contact email (each is hidden while empty).
+- `src/config.js`: replace the FAQ placeholders; optionally add a contact email (hidden while empty).
 - `index.html`: replace `https://www.example.com/` with your domain (canonical link, Open Graph tags and structured data).
 - `public/robots.txt` and `public/sitemap.xml`: the same domain.
 - `public/images/og-image.jpg`: the link-preview image, made from `images/triple-room-1.jpg` (change `OG_SOURCE` in the script to use another).
@@ -97,6 +110,5 @@ The hero, the "home away from home" band and the enquiry section use free Unspla
 
 ## Notes and limits
 
-- **Spam:** the form has a hidden honeypot field and checks the phone number, but no CAPTCHA. Web3Forms also filters spam; if bots become a problem, turn on their hCaptcha option.
-- **Web3Forms free plan** has a monthly submission limit (see their pricing page); enquiries are not stored anywhere else, so keep the emails.
+- **Enquiries** live only in your WhatsApp chats, so nothing to set up and no spam from bots (a person has to press Send). Visitors need WhatsApp installed or WhatsApp Web.
 - **SEO:** room pages are built in the browser. Google can index them, but link previews on WhatsApp/Facebook show the site-wide title and image, not each room's.

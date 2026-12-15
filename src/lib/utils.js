@@ -31,10 +31,18 @@ export function scrollToId(id) {
   if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }
 
-/** Optional WhatsApp link (only when SITE.whatsappNumber is set). */
-export function waLink(message) {
+/** WhatsApp chat link to SITE.whatsappNumber, optionally with a pre-filled message. */
+export function waLink(message = "") {
   const n = String(SITE.whatsappNumber || "").replace(/\D/g, "");
-  return n ? `https://wa.me/${n}?text=${encodeURIComponent(message)}` : "";
+  if (!n) return "";
+  return `https://wa.me/${n}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+}
+
+/** Open WhatsApp in a new tab (falls back to this tab if pop-ups are blocked). */
+export function openWhatsApp(url) {
+  const win = window.open(url, "_blank");
+  if (win) win.opener = null;
+  else window.location.href = url;
 }
 
 /** Set the browser tab title for a page. */
