@@ -1,40 +1,28 @@
 # Space PG website
 
-A room-listings website for Space PG, plus an admin panel for the team.
+A room-listings website for Space PG. There is **no database and no server code**: it is a static site that you build and upload to Hostinger.
 
-- **Visitors** browse rooms and filter by area, boys/girls, sharing, budget and availability. They open a room's page to see photos, amenities, location and beds left, then send an enquiry.
-- **The team** signs in at **`/admin`** to add and edit properties and rooms, upload photos, update beds available, hide or show rooms, and handle enquiries. Changes appear on the site **immediately**, with no rebuild and no upload.
-- **Every enquiry** is saved in the database and **emailed to the team**.
-
-```
-How it fits together
-
-  Hostinger (public_html)            Supabase (free tier to start)
-  ───────────────────────            ─────────────────────────────
-  the website (static files)  ───▶   database: properties, rooms, enquiries
-  /            listings              storage: room photos
-  /room/:id    room page             auth: team logins
-  /admin       admin panel           edge function: emails each enquiry (via Resend)
-```
-
-The website files only change when the **design or text** changes. Rooms, photos and prices live in the database.
+- **Visitors** browse rooms and filter by area, boys/girls, sharing, budget and availability. Each room has its own page with photos, amenities, location and an enquiry form.
+- **Rooms** are listed in one file, **`src/rooms.js`**. To add or change a room, edit that file, rebuild and upload (section 3).
+- **Enquiries** are emailed to you by **[Web3Forms](https://web3forms.com)** (free), straight from the visitor's browser.
 
 ---
 
 ## Folder map
 
 ```
-src/config.js            brand, optional phone/WhatsApp/email, amenity list, FAQ
-src/pages/Home.jsx       home page: search, listings + filters, how it works, FAQ, enquiry
-src/pages/RoomPage.jsx   one room: gallery, details, map, enquiry form
-src/pages/admin/         admin panel (Rooms, Properties, Enquiries)
+src/rooms.js             THE ROOMS: properties and rooms shown on the site
+src/config.js            brand, Web3Forms key, optional phone/WhatsApp/email, amenities, gallery photos, FAQ
+images/                  original photos (.jpg); converted by scripts/optimize_images.py
+public/images/pg/        converted photos used by the site (don't edit by hand)
+public/images/stock/     background photos (Unsplash)
+src/pages/Home.jsx       home page: search, listings + filters, gallery, how it works, FAQ, enquiry
+src/pages/RoomPage.jsx   one room: photos, details, map, enquiry form
 src/components/          shared pieces (header/footer, room card, enquiry form, lightbox…)
-src/lib/api.js           every database call (Supabase), plus demo mode
+src/lib/api.js           reads rooms.js and sends enquiries to Web3Forms
 src/styles.css           all styling
-supabase/schema.sql      database tables + security rules: run once in Supabase
-supabase/functions/notify-enquiry/   emails each new enquiry
-public/                  copied as-is: .htaccess, robots.txt, sitemap.xml, favicon
-backups/                 earlier single-PG versions (not used)
+public/                  copied as-is: .htaccess, robots.txt, sitemap.xml, favicon, images
+backups/                 earlier versions (not used)
 .venv/                   the virtual environment (Python venv with Node.js inside)
 ```
 
@@ -54,81 +42,61 @@ Node.js for this project lives **inside `.venv`**, so nothing is installed syste
 
 ```bash
 npm install        # first time only
-npm run dev:demo   # try everything locally with sample data (no Supabase needed)
-npm run dev        # local preview against your real Supabase (needs .env)
+npm run dev        # local preview at http://localhost:5173
 npm run build      # make the dist/ folder to upload
 ```
 
-To recreate the venv on a new computer: `python -m venv .venv`, then `.venv/Scripts/python -m pip install nodeenv`, then `.venv/Scripts/nodeenv -p --prebuilt --node=24.16.0`.
-
-**Demo mode** (`npm run dev:demo`) uses sample rooms marked **[Sample]**, stored only in your browser. Any email logs in to `/admin`. Never upload a demo build.
+To recreate the venv on a new computer: `python -m venv .venv`, then `.venv/Scripts/python -m pip install nodeenv pillow`, then `.venv/Scripts/nodeenv -p --prebuilt --node=24.16.0`.
 
 ---
 
-## 1. Set up Supabase (one time, ~15 minutes)
+## 1. Enquiry emails (one time, 2 minutes)
 
-1. Create a free account at <https://supabase.com> and click **New project**. Pick the **Mumbai (ap-south-1)** region.
-2. **Database:** open **SQL Editor › New query**, paste all of `supabase/schema.sql` and click **Run**. This creates the tables, the photo bucket, and the security rules: visitors can only *read published rooms* and *submit enquiries*; only admins can change anything.
-3. **Turn off public sign-ups:** **Authentication › Sign In / Providers › Email**: disable **"Allow new users to sign up"**.
-4. **Create your team login:** **Authentication › Users › Add user** (email + password, tick *Auto confirm*).
-5. **Make that user an admin:** in the SQL Editor run
-   ```sql
-   insert into public.admins (user_id)
-   select id from auth.users where email = 'you@yourdomain.com';
+1. Go to <https://web3forms.com>, enter the email address that should receive enquiries, and copy the **access key** they email you.
+2. Paste it into `src/config.js` → `web3formsKey: "..."`. The key is meant to be public: it can only send email to you.
+3. Rebuild and upload. Send a test enquiry from the live site. If the visitor gave an email, **Reply** in your inbox goes straight to them.
+
+Until the key is added, the form shows an error on the live site. In `npm run dev` it pretends to send and prints the enquiry in the browser console.
+
+## 2. Adding or changing a room
+
+1. **Photos:** copy the room's photos into `images/` with clear names, e.g. `room-204-1.jpg`, `room-204-2.jpg`. Then run
+   ```bash
+   .venv/Scripts/python scripts/optimize_images.py
    ```
-6. **Connect the website:** copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from **Project Settings › API**. The anon key is designed to be public; the security rules protect the data. **Never** use the `service_role` key in `.env`.
-7. Run `npm run build` and upload (section 3). Sign in at `yourdomain/admin`, add your first **property**, then add **rooms**.
+   This makes small WebP versions in `public/images/pg/`. A photo's name on the site is its file name in lowercase with dashes, without `.jpg`: `room-204-1`.
+2. **Details:** open `src/rooms.js`, copy the example block at the bottom of `ROOMS`, and fill it in: `id` (unique, used in the web address), `title`, `sharing`, `gender` (`"boys"`, `"girls"` or `"any"`), `rent`, `deposit`, `total_beds`, `available_beds`, `ac`, `description`, `photos`.
+   - `rent: null` shows **On enquiry**.
+   - `available_beds: 0` shows **Full**; `null` hides the "beds left" badge.
+   - `show: false` hides a room without deleting it.
+   - A new building goes in `PROPERTIES` at the top of the file (name, area, address, Google Maps embed link, shared amenities). Its **area** becomes an option in the area filter.
+3. Check it with `npm run dev`, then build and upload (section 3).
 
-### Add a team member later
-Repeat steps 4 and 5 with their email. To remove someone, delete the user in **Authentication › Users**.
-
-## 2. Email notifications for enquiries (one time)
-
-Enquiries always appear in **/admin › Enquiries**. To also get an email for each one:
-
-1. Create a free account at <https://resend.com> and **verify your domain** (they show the DNS records to add in Hostinger › Domains › DNS). Create an **API key**.
-2. In Supabase, go to **Edge Functions › Deploy a new function › Via editor**, name it **`notify-enquiry`**, paste the contents of `supabase/functions/notify-enquiry/index.ts` and deploy. Then **turn off "Verify JWT"** for this function: the webhook below authenticates with its own secret instead.
-3. **Edge Functions › Secrets:** add
-   - `RESEND_API_KEY`: from Resend
-   - `NOTIFY_EMAIL`: where enquiries should go
-   - `FROM_EMAIL`: e.g. `Space PG <website@yourdomain.com>` (must be on your verified domain)
-   - `WEBHOOK_SECRET`: any long random text
-4. **Database › Webhooks › Create:** table `enquiries`, event **Insert**, type **Supabase Edge Function** → `notify-enquiry`, method POST. Add an HTTP header `x-webhook-secret` with the same value as `WEBHOOK_SECRET`.
-5. Send a test enquiry from the site. The email's **Reply** goes straight to the visitor if they gave an email.
+**Gallery photos** on the home page ("A look inside") are listed in `PROPERTY_PHOTOS` in `src/config.js`, by the same photo names, with a caption. The first one is the big tile.
 
 ## 3. Build and upload to Hostinger
 
-1. With the venv active and `.env` filled in, run **`npm run build`**.
+1. With the venv active, run **`npm run build`**.
 2. In hPanel's **File Manager**, open **`public_html`**. Delete the old site files, including the old `assets/` folder.
-3. Upload **everything inside `dist/`**: `index.html`, `assets/`, `.htaccess`, `favicon.svg`, `robots.txt`, `sitemap.xml`, `images/`. Turn on "show hidden files" to check that `.htaccess` is there; it makes links like `/room/…` and `/admin` work.
+3. Upload **everything inside `dist/`**: `index.html`, `assets/`, `.htaccess`, `favicon.svg`, `robots.txt`, `sitemap.xml`, `images/`. Turn on "show hidden files" to check that `.htaccess` is there; it makes links like `/room/…` work.
 4. Turn on SSL (Security › SSL).
 
-You only rebuild and upload when you change the code, `src/config.js` or the design. **Rooms, photos, prices and availability are managed in `/admin`.**
+Then commit your changes to GitHub: `git add -A`, `git commit -m "Add room 204"`, `git push`.
 
-## 4. Day-to-day in the admin panel
+## 4. Before going live, also edit
 
-- **Properties** are buildings or locations (name, area, address, map, shared amenities like gym or kitchen). The **Area** you type becomes an option in the site's area filter.
-- **Rooms** belong to a property. Set sharing, boys/girls, rent, deposit, total and available beds, AC, in-room amenities, description and photos. Drag photos in; they're resized and converted to WebP automatically. The first photo is the cover.
-- Use the **– / +** buttons in the rooms list to change **beds available** when someone moves in or out. Rooms with 0 beds show as **Full**, and visitors can hide them with the "Available only" switch.
-- Use the **Live** switch to hide a room without deleting it.
-- **Enquiries:** call or email the visitor, mark them *Contacted* or *Closed*, or export them to CSV.
-
-## 5. Before going live, also edit
-
-- `index.html`: replace `https://www.example.com/` with your domain (canonical link, Open Graph tags and structured data). The text there is what Google and WhatsApp/Facebook previews show.
+- `src/rooms.js`: the two starting rooms have **TODO** notes: fill in rent, deposit, boys/girls and beds available.
+- `src/config.js`: add the Web3Forms key, replace the FAQ placeholders, and optionally add phone numbers, a WhatsApp number or a contact email (each is hidden while empty).
+- `index.html`: replace `https://www.example.com/` with your domain (canonical link, Open Graph tags and structured data).
 - `public/robots.txt` and `public/sitemap.xml`: the same domain.
-- `public/images/og-image.jpg`: already made from your triple-room photo; replace it if you prefer another.
-- `src/config.js`: replace the FAQ placeholders. Optionally add phone numbers, a WhatsApp number or a contact email (each is hidden while empty).
+- `public/images/og-image.jpg`: the link-preview image, made from `images/triple-room-1.jpg` (change `OG_SOURCE` in the script to use another).
 
-## 6. Property photos and background images
+## Background images
 
-- **Gallery photos** (home page "A look inside", and the hero collage until rooms have their own photos): the originals are in `images/`. To add one, copy the `.jpg` into `images/`, add it to `PROPERTY_PHOTOS` in `scripts/optimize_images.py` **and** in `src/config.js` (with a caption), then run `.venv/Scripts/python scripts/optimize_images.py` (needs `pip install pillow` inside the venv) and rebuild. The first photo in the list is the big tile.
-- **Background images** (hero, "home away from home" band, enquiry section) are free Unsplash photos stored in `public/images/stock/`. They sit behind a colour wash and show a building, people and a desk, never a room, so visitors aren't misled about what your rooms look like.
-- Room photos for each listing are still uploaded in `/admin`.
+The hero, the "home away from home" band and the enquiry section use free Unsplash photos stored in `public/images/stock/`. They sit behind a colour wash and show a building, people and a desk, never a room, so visitors aren't misled about what your rooms look like.
 
 ## Notes and limits
 
-- **Security:** all permissions are enforced by the database, not just the website. See `supabase/schema.sql`. They were tested on Postgres: anonymous visitors and logged-in non-admins cannot edit rooms, read enquiries, or upload photos.
-- **Spam:** the enquiry form has a hidden honeypot field and database checks (valid phone, length limits), but no CAPTCHA. If bots become a problem, add Cloudflare Turnstile.
+- **Spam:** the form has a hidden honeypot field and checks the phone number, but no CAPTCHA. Web3Forms also filters spam; if bots become a problem, turn on their hCaptcha option.
+- **Web3Forms free plan** has a monthly submission limit (see their pricing page); enquiries are not stored anywhere else, so keep the emails.
 - **SEO:** room pages are built in the browser. Google can index them, but link previews on WhatsApp/Facebook show the site-wide title and image, not each room's.
-- **Free tier limits** (Supabase: 500 MB database, 1 GB file storage) are plenty for hundreds of rooms with photos. A free project **pauses after 7 days without visits**; normal site traffic prevents that, or upgrade when you launch.

@@ -51,7 +51,7 @@ export default function RoomPage() {
 
   const p = room.property || {};
   const photos = (room.photos || []).map((path, i) => ({ src: photoUrl(path), alt: `${room.title}: photo ${i + 1}` }));
-  // AC comes from the room's "Air-conditioned" switch; the rest from room + property lists
+  // AC comes from the room's `ac` flag; the rest from room + property lists
   const amenities = [...new Set([...(room.ac ? ["AC"] : []), ...(room.amenities || []).filter((a) => a !== "AC"), ...(p.amenities || [])])];
   const beds = bedsInfo(room);
 
@@ -85,12 +85,12 @@ export default function RoomPage() {
             <p className="room-property"><Icon name="building" /> {p.name}</p>
             <div className="room-badges">
               <GenderBadge gender={room.gender} />
-              <span className={`badge-inline tone-${beds.tone}`}><span className="dot" aria-hidden="true" />{beds.text}</span>
+              {beds && <span className={`badge-inline tone-${beds.tone}`}><span className="dot" aria-hidden="true" />{beds.text}</span>}
             </div>
             <ul className="feature-tiles" aria-label="Room details">
               <li><Icon name="users" /><span><strong>{SHARING_LABEL(room.sharing)}</strong>{room.total_beds} beds in room</span></li>
               <li><Icon name={room.ac ? "snow" : "ac"} /><span><strong>{room.ac ? "Air-conditioned" : "Non-AC"}</strong>Room cooling</span></li>
-              <li><Icon name="bedfull" /><span><strong>{room.available_beds} of {room.total_beds}</strong>Beds available</span></li>
+              <li><Icon name="bedfull" /><span><strong>{room.available_beds == null ? "Ask us" : `${room.available_beds} of ${room.total_beds}`}</strong>Beds available</span></li>
             </ul>
 
             {room.description && (
@@ -132,7 +132,7 @@ export default function RoomPage() {
               </p>
               <dl className="price-facts">
                 <div><dt>Deposit</dt><dd>{rupees(room.deposit)}</dd></div>
-                <div><dt>Beds</dt><dd>{room.available_beds} of {room.total_beds} available</dd></div>
+                <div><dt>Beds</dt><dd>{room.available_beds == null ? "Ask for availability" : `${room.available_beds} of ${room.total_beds} available`}</dd></div>
               </dl>
               <h2 className="aside-title" id="enquire">Enquire about this room</h2>
               <EnquiryForm room={room} compact />

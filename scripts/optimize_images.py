@@ -2,31 +2,29 @@
 
     .venv/Scripts/python scripts/optimize_images.py
 
-- Your own photos:  images/<file>.jpg  ->  public/images/pg/<name>-800.webp and -1600.webp
-  Add a line to PROPERTY_PHOTOS below for each new photo, then add it to
-  PROPERTY_PHOTOS in src/config.js so it shows on the site.
-- Stock photos (Unsplash licence: free to use, no attribution required) are
-  downloaded once into public/images/stock/.
-- Also writes public/images/og-image.jpg (the link preview for WhatsApp/Facebook).
+- Every .jpg/.jpeg/.png/.webp in images/ becomes
+  public/images/pg/<name>-800.webp and <name>-1600.webp,
+  where <name> is the file name in lowercase with dashes
+  (images/Room 204 A.jpg -> "room-204-a"). Use that name in src/rooms.js
+  (room photos) or PROPERTY_PHOTOS in src/config.js (home page gallery).
+  Photos already converted are skipped, so it's quick to re-run.
+- Stock background photos (Unsplash licence: free, no attribution required)
+  are downloaded once into public/images/stock/.
+- public/images/og-image.jpg (link preview for WhatsApp/Facebook) is made from OG_SOURCE.
+
+Needs Pillow inside the venv:  .venv/Scripts/python -m pip install pillow
 """
+import re
+from io import BytesIO
 from pathlib import Path
 from urllib.request import urlopen
-from io import BytesIO
+
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "images"
 OUT = ROOT / "public" / "images"
-
-# original file in images/  ->  web name
-PROPERTY_PHOTOS = {
-    "unnamed.jpg": "double-room-1",
-    "unnamed (1).jpg": "double-room-2",
-    "unnamed (3).jpg": "triple-room-1",
-    "unnamed (4).jpg": "triple-room-2",
-    "unnamed (2).jpg": "kitchen",
-}
-OG_SOURCE = "unnamed (3).jpg"
+OG_SOURCE = "triple-room-1.jpg"
 
 # web name -> Unsplash photo id
 STOCK = {
@@ -34,6 +32,10 @@ STOCK = {
     "friends-laptops": "1522202176988-66273c2fd55f",
     "desk-laptops": "1519389950473-47ba0277781c",
 }
+
+
+def slug(stem):
+    return re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")
 
 
 def save_webp(img, path, width, quality=80):
@@ -48,16 +50,24 @@ def main():
     (OUT / "pg").mkdir(parents=True, exist_ok=True)
     (OUT / "stock").mkdir(parents=True, exist_ok=True)
 
-    print("Property photos")
-    for file, name in PROPERTY_PHOTOS.items():
-        img = ImageOps.exif_transpose(Image.open(SRC / file)).convert("RGB")
-        for w in (800, 1600):
-            save_webp(img, OUT / "pg" / f"{name}-{w}.webp", w)
+    print("Photos in images/")
+    for file in sorted(SRC.iterdir()):
+        if file.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
+            continue
+        name = slug(file.stem)
+        targets = [OUT / "pg" / f"{name}-{w}.webp" for w in (800, 1600)]
+        if all(t.exists() and t.stat().st_mtime >= file.stat().st_mtime for t in targets):
+            print(f"  {name}: up to date")
+            continue
+        img = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
+        for w, t in zip((800, 1600), targets):
+            save_webp(img, t, w)
 
-    print("Link preview")
-    og = ImageOps.fit(ImageOps.exif_transpose(Image.open(SRC / OG_SOURCE)).convert("RGB"), (1200, 630), Image.LANCZOS)
-    og.save(OUT / "og-image.jpg", "JPEG", quality=82, optimize=True, progressive=True)
-    print("  public/images/og-image.jpg")
+    og_src = SRC / OG_SOURCE
+    if og_src.exists():
+        og = ImageOps.fit(ImageOps.exif_transpose(Image.open(og_src)).convert("RGB"), (1200, 630), Image.LANCZOS)
+        og.save(OUT / "og-image.jpg", "JPEG", quality=82, optimize=True, progressive=True)
+        print("Link preview: public/images/og-image.jpg")
 
     print("Stock photos")
     for name, pid in STOCK.items():

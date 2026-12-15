@@ -61,8 +61,7 @@ function TextField({ id, name, label, optional, error, ...input }) {
 }
 
 /**
- * Enquiry form. Saves the enquiry to the database; the team is emailed
- * automatically (see supabase/functions/notify-enquiry).
+ * Enquiry form. Emails the enquiry to the team via Web3Forms (see lib/api.js).
  * Pass `room` to enquire about a specific listing.
  */
 export default function EnquiryForm({ room = null, compact = false }) {

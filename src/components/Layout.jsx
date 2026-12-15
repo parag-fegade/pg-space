@@ -1,10 +1,9 @@
-/* Site chrome: header (sticky nav + mobile menu), footer, demo/setup banner,
+/* Site chrome: header (sticky nav + mobile menu), footer,
    and scroll handling for /#section links. */
 import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import Icon from "./Icon.jsx";
 import { SITE } from "../config.js";
-import { MODE } from "../lib/api.js";
 import { useScrolled, useScrollSpy } from "../hooks/hooks.js";
 import { scrollToId } from "../lib/utils.js";
 
@@ -34,11 +33,6 @@ export default function Layout() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      {MODE === "demo" && (
-        <div className="mode-banner" role="note">
-          Demo mode: sample rooms stored only in this browser. Not for the live site.
-        </div>
-      )}
       <Header isHome={pathname === "/"} />
       <main id="main">
         <Outlet />
@@ -156,7 +150,6 @@ function Footer() {
       </div>
       <div className="container footer-bottom">
         <p>&copy; {new Date().getFullYear()} {SITE.brand}. All rights reserved.</p>
-        <Link to="/admin" className="footer-admin">Team login</Link>
       </div>
     </footer>
   );

@@ -8,8 +8,11 @@ import EnquiryForm from "../components/EnquiryForm.jsx";
 import Faq from "../components/Faq.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import { GENDER_LABEL, PROPERTY_PHOTOS, SHARING_LABEL, SITE } from "../config.js";
-import { MODE, listRooms, photoUrl } from "../lib/api.js";
+import { listRooms, photoUrl } from "../lib/api.js";
 import { rupees, scrollToId, setTitle } from "../lib/utils.js";
+
+/** Open = has free beds, or availability not filled in yet. */
+const isOpen = (r) => r.available_beds == null || r.available_beds > 0;
 
 const DEFAULT_FILTERS = { area: "", gender: "", sharing: "", budget: "", availableOnly: true, sort: "newest" };
 const BUDGETS = [6000, 8000, 10000, 12000, 15000, 20000];
@@ -63,8 +66,9 @@ function FilterSelects({ filters, set, areas, sharings, labelClass }) {
 
 /** Up to three listing photos as a floating collage; property photos fill any gaps. */
 function HeroCollage({ rooms }) {
-  const withPhotos = (rooms || []).filter((r) => r.photos?.length && r.available_beds > 0).slice(0, 3);
-  const extra = PROPERTY_PHOTOS.slice(0, 3 - withPhotos.length);
+  const withPhotos = (rooms || []).filter((r) => r.photos?.length && isOpen(r)).slice(0, 3);
+  const used = new Set(withPhotos.map((r) => r.photos[0]));
+  const extra = PROPERTY_PHOTOS.filter((p) => !used.has(p.name)).slice(0, 3 - withPhotos.length);
   const fallback = [["bed", "mint"], ["wifi", "sand"], ["gym", "sky"]];
 
   return (
@@ -76,7 +80,7 @@ function HeroCollage({ rooms }) {
           <div key={i} className={`collage-tile t${i + 1}`}>
             {room ? (
               <Link to={`/room/${room.id}`} className="collage-link" aria-label={`${room.title}, ${rupees(room.rent)}`}>
-                <Photo src={photoUrl(room.photos[0])} alt="" eager={i === 0} />
+                <Photo src={photoUrl(room.photos[0], "800")} alt="" eager={i === 0} />
                 <span className="collage-chip">
                   <strong>{rupees(room.rent)}</strong> · {room.property?.area?.split(",")[0]}
                 </span>
@@ -161,7 +165,7 @@ export default function Home() {
       (!f.gender || r.gender === f.gender || r.gender === "any") &&
       (!f.sharing || String(r.sharing) === f.sharing) &&
       (!f.budget || (r.rent != null && r.rent <= Number(f.budget))) &&
-      (!f.availableOnly || r.available_beds > 0)
+      (!f.availableOnly || isOpen(r))
     );
     const rent = (r) => r.rent ?? Infinity;
     if (f.sort === "price-asc") list = [...list].sort((a, b) => rent(a) - rent(b));
@@ -175,10 +179,11 @@ export default function Home() {
   // Live numbers for the hero
   const stats = useMemo(() => {
     const list = rooms || [];
-    const open = list.filter((r) => r.available_beds > 0);
+    const open = list.filter(isOpen);
+    const counted = open.filter((r) => r.available_beds != null);
     const rents = list.map((r) => r.rent).filter((n) => typeof n === "number");
     return {
-      beds: open.reduce((s, r) => s + r.available_beds, 0),
+      beds: counted.length ? counted.reduce((s, r) => s + r.available_beds, 0) : null,
       rooms: open.length,
       from: rents.length ? Math.min(...rents) : null,
     };
@@ -219,7 +224,7 @@ export default function Home() {
                 <li className="skeleton-chip" aria-label="Loading availability" />
               ) : (
                 <>
-                  <li><strong>{stats.beds}</strong> beds open now</li>
+                  {stats.beds != null && <li><strong>{stats.beds}</strong> beds open now</li>}
                   <li><strong>{stats.rooms}</strong> {stats.rooms === 1 ? "room" : "rooms"} available</li>
                   {stats.from && <li>Rent from <strong>{rupees(stats.from)}</strong></li>}
                 </>
@@ -319,7 +324,7 @@ export default function Home() {
           ) : (
             <div className="empty-state">
               <span className="empty-icon"><Icon name="search" /></span>
-              {MODE === "unconfigured" ? (
+              {!rooms.length ? (
                 <>
                   <h3>Room listings are coming soon</h3>
                   <p>Tell us what you're looking for and we'll get back to you.</p>

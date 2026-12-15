@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /admin
 
 # Replace example.com with your real domain
 Sitemap: https://www.example.com/sitemap.xml

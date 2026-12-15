@@ -42,9 +42,10 @@ export const setTitle = (t) => {
   document.title = t ? `${t} | ${SITE.brand}` : `PG Rooms in Thane for Boys & Girls | ${SITE.brand}`;
 };
 
-/** "Beds left" text + tone for a room. */
+/** "Beds left" text + tone for a room; null when availability isn't filled in. */
 export function bedsInfo(room) {
-  const n = room.available_beds ?? 0;
+  if (room.available_beds == null) return null;
+  const n = room.available_beds;
   if (n <= 0) return { text: "Full", tone: "full" };
   return { text: n === 1 ? "1 bed left" : `${n} beds left`, tone: n === 1 ? "low" : "ok" };
 }

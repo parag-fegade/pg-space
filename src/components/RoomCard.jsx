@@ -13,21 +13,23 @@ export function GenderBadge({ gender, className = "" }) {
 /** Listing card. The whole card links to the room's page. */
 export default function RoomCard({ room }) {
   const beds = bedsInfo(room);
-  const full = beds.tone === "full";
+  const full = beds?.tone === "full";
 
   return (
     <article className={`room-card ${full ? "is-full" : ""}`}>
       <div className="room-card-media">
         <Photo
-          src={photoUrl(room.photos?.[0])}
+          src={photoUrl(room.photos?.[0], "800")}
           alt={`${room.title} at ${room.property?.name || "Space PG"}`}
           label="Photos coming soon"
           tone={toneFor(room.id)}
           icon="bed"
         />
-        <span className={`badge badge-beds tone-${beds.tone}`}>
-          <span className="dot" aria-hidden="true" />{beds.text}
-        </span>
+        {beds && (
+          <span className={`badge badge-beds tone-${beds.tone}`}>
+            <span className="dot" aria-hidden="true" />{beds.text}
+          </span>
+        )}
         {room.photos?.length > 1 && (
           <span className="badge badge-count"><Icon name="image" /> {room.photos.length}</span>
         )}

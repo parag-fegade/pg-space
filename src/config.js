@@ -1,7 +1,6 @@
 /* =========================================================================
    SITE SETTINGS: brand, contact details, amenity list and FAQ.
-   Rooms and properties are NOT here: they live in the Supabase database
-   and are managed from the admin panel at /admin.
+   Rooms and properties are NOT here: they are in src/rooms.js.
    After editing this file: npm run build, then upload dist/ (see README).
    ========================================================================= */
 
@@ -14,6 +13,11 @@ export const SITE = {
   whatsappNumber: "",   // e.g. "919876543210" (adds a WhatsApp button next to enquiry forms)
   phoneNumbers: [],     // e.g. ["7021807813"]
   contactEmail: "",     // e.g. "hello@spacepg.in" (shown in the footer)
+
+  // Enquiry form -> your email, via Web3Forms. Get a free access key at
+  // https://web3forms.com (enter the email that should receive enquiries) and paste it here.
+  // This key is meant to be public: it can only send email to you.
+  web3formsKey: "",
 };
 
 /* Photos of the property for the "A look inside" gallery on the home page.

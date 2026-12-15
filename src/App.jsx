@@ -1,11 +1,7 @@
-import { lazy, Suspense } from "react";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
 import Home from "./pages/Home.jsx";
 import RoomPage from "./pages/RoomPage.jsx";
-
-// The admin panel is a separate download, only fetched when /admin is opened.
-const AdminApp = lazy(() => import("./pages/admin/AdminApp.jsx"));
 
 function NotFound() {
   return (
@@ -26,14 +22,6 @@ export default function App() {
           <Route path="room/:id" element={<RoomPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
-        <Route
-          path="admin/*"
-          element={
-            <Suspense fallback={<p className="a-center">Loading admin…</p>}>
-              <AdminApp />
-            </Suspense>
-          }
-        />
       </Routes>
     </BrowserRouter>
   );
